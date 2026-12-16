@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
@@ -23,12 +24,11 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-try:
-    from src.orchestrator.dashboard import current_snapshot
-    from src.orchestrator.sprint_state import load_sprint_state, validate_sprint_state
-except ModuleNotFoundError:  # pragma: no cover - supports direct script execution
-    from dashboard import current_snapshot
-    from sprint_state import load_sprint_state, validate_sprint_state
+if not __package__:  # pragma: no cover - supports direct script execution
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from src.orchestrator.dashboard import current_snapshot
+from src.orchestrator.sprint_state import load_sprint_state, validate_sprint_state
 
 APP_NAME = "MXD-MDA Orchestrator"
 APP_VERSION = "0.1.0-foundation"
@@ -68,7 +68,7 @@ def dashboard(
     snapshot = current_snapshot()
 
     if json_output:
-        console.print(_dashboard_payload(), end="")
+        console.print(_dashboard_payload(), end="", soft_wrap=True)
         return
 
     active_stages = [
@@ -76,9 +76,11 @@ def dashboard(
     ]
     next_moves = "\n".join(f"• {move}" for move in snapshot.next_moves)
     stage_lines = "\n".join(
-        f"✅ {stage.name}: {stage.summary}"
-        if stage.status == "done"
-        else f"⚗️ {stage.name}: {stage.summary}"
+        (
+            f"✅ {stage.name}: {stage.summary}"
+            if stage.status == "done"
+            else f"⚗️ {stage.name}: {stage.summary}"
+        )
         for stage in active_stages
     )
 
@@ -105,7 +107,7 @@ def export_dashboard(
             "-o",
             help="Directory for generated dashboard JSON exports.",
         ),
-    ] = Path("exports")
+    ] = Path("exports"),
 ) -> None:
     """Write the dashboard snapshot to a timestamped JSON file."""
     output_dir.mkdir(parents=True, exist_ok=True)
