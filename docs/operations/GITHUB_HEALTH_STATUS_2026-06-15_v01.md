@@ -83,3 +83,16 @@ The main problem is not missing vision. The problem is queue hygiene: multiple s
 This repository is not broken. It is crowded.
 
 Crow found the broken branch and shut that door. The next pass is not more expansion; it is deciding which open PRs become part of the spine and which ones return to the archive.
+
+---
+
+## Verification Refresh — 2026-12-18
+
+The original visibility gap has been narrowed: GitHub Actions runs are visible on both pull requests and `main`. The remaining gate is result health.
+
+- PR #51 (`fix: restore Test & Quality checks`) is a draft against `main`; all five checks passed on head `40550975e14d01353d7c4a2b88e69026a0bb1bfc` on 2026-12-16: Test & Quality for Python 3.10, 3.11, and 3.12; Code Quality; and Basic PR status check.
+- `main` remains red. Its latest Test & Quality run is [30243374998](https://github.com/mxdmda6-cmyk/mxd-mda/actions/runs/30243374998) on `4775cba489c4f85548ccb02ceb19f207295879a3` (2026-07-27); the Python 3.11 and Code Quality jobs failed, while the 3.10 and 3.12 matrix jobs were cancelled.
+- The PR fix adds pytest's repository-root `pythonpath`, repairs formatting and CLI test isolation, and disables matrix fail-fast so all Python versions report results.
+- Live publishing, social posting, email automation, and bot deployment remain disabled.
+
+**Disposition:** Do not mark repository CI healthy until the fix is integrated and a post-merge `main` run passes. Refresh this status after that run.
